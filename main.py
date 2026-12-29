@@ -108,19 +108,21 @@ def research_opportunities(limit: int = 10):
         ]
         return {"count": len(rows), "opportunities": rows}
     except Exception as exc:
-        if isinstance(exc, APIError) and exc.code == "PGRST205":
-            raise HTTPException(
-                status_code=503,
-                detail=(
-                    "Supabase table public.opportunities is missing from the schema cache. "
-                    "Run migrations/001_initial.sql in the Supabase SQL Editor. "
-                    "If the table already exists, run NOTIFY pgrst, 'reload schema'; "
-                    "then retry."
-                ),
-            ) from exc
+        import traceback
+
+        print("\n===== SUPABASE ERROR DEBUG =====")
+        print("Type:", type(e).__name__)
+        print("Repr:", repr(e))
+
+        for attr in ["code", "message", "details", "hint"]:
+            print(f"{attr}:", getattr(e, attr, None))
+
+        print("Raw error:", getattr(e, "_raw_error", None))
+        traceback.print_exc()
+
         raise HTTPException(
             status_code=502,
-            detail=f"Could not read opportunities: {type(exc).__name__}",
+            detail=f"Could not read opportunities: {type(e).__name__}"
         ) from exc
 
 
